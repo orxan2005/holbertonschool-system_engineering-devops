@@ -1,0 +1,66 @@
+Simple Web Stack Infrastructure
+
+User flow:
+A user wants to access the website by typing www.foobar.com in their browser.
+
+1. The browser asks DNS to resolve www.foobar.com.
+2. The domain foobar.com has a DNS www record pointing to the server IP address 8.8.8.8.
+3. The browser connects to the server using HTTP or HTTPS over TCP/IP.
+4. Nginx receives the request as the web server.
+5. Nginx forwards dynamic requests to the application server.
+6. The application server runs the application code base.
+7. If data is needed, the application server queries the MySQL database.
+8. The response goes back from the database to the application server, then to Nginx, then to the user's browser.
+
+Diagram:
+
+User Browser
+     |
+     | HTTP/HTTPS
+     v
+DNS: www.foobar.com -> 8.8.8.8
+     |
+     v
+Server 8.8.8.8
+     |
+     |-- Nginx Web Server
+     |
+     |-- Application Server
+     |
+     |-- Application Files / Code Base
+     |
+     |-- MySQL Database
+
+Explanations:
+
+What is a server?
+A server is a physical or virtual machine that provides services, resources, or data to other computers over a network.
+
+What is the role of the domain name?
+The domain name makes the website accessible using a human-readable name instead of an IP address.
+
+What type of DNS record is www in www.foobar.com?
+The www record is usually a CNAME record pointing to foobar.com, or it can be an A record pointing directly to the server IP address 8.8.8.8.
+
+What is the role of the web server?
+The web server, Nginx, receives HTTP/HTTPS requests from users. It can serve static files and forward dynamic requests to the application server.
+
+What is the role of the application server?
+The application server executes the application logic and generates dynamic content using the application code base.
+
+What is the role of the database?
+The database, MySQL, stores and retrieves persistent data needed by the application, such as users, posts, settings, or other website data.
+
+What is the server using to communicate with the user's computer?
+The server communicates with the user's computer using the HTTP or HTTPS protocol over TCP/IP.
+
+Issues with this infrastructure:
+
+Single Point of Failure:
+Everything is hosted on one server. If the server goes down, the whole website becomes unavailable.
+
+Downtime during maintenance:
+When deploying new code or restarting services such as Nginx or the application server, the website may become unavailable.
+
+Cannot scale well:
+If there is too much incoming traffic, one server may not have enough CPU, memory, network capacity, or database performance to handle all requests.

@@ -1,0 +1,99 @@
+Distributed Web Infrastructure
+
+User flow:
+A user wants to access the website by typing www.foobar.com in their browser.
+
+1. The browser resolves www.foobar.com through DNS.
+2. The DNS record points www.foobar.com to the IP address of the load balancer.
+3. The user sends an HTTP request to the load balancer.
+4. HAproxy receives the request and distributes it to one of the two web servers.
+5. Nginx receives the request on the selected server.
+6. Nginx forwards dynamic requests to the application server.
+7. The application server executes the code base.
+8. If data is needed, the application server communicates with the MySQL database.
+9. The response is sent back to the user through the same path.
+
+Diagram:
+
+User Browser
+     |
+     | HTTP
+     v
+DNS: www.foobar.com
+     |
+     v
+Load Balancer: HAproxy
+     |
+     |-----------------------------|
+     v                             v
+Server 1                         Server 2
+Nginx                            Nginx
+Application Server               Application Server
+Application Files                Application Files
+MySQL Primary Database           MySQL Replica Database
+
+Why each additional element is added:
+
+Load Balancer:
+The load balancer is added to distribute incoming traffic between multiple servers. This improves availability and helps the infrastructure handle more requests.
+
+Second Server:
+The second server is added to reduce the load on a single server and provide redundancy. If one application server fails, the other one can still serve requests.
+
+Second Nginx Web Server:
+Each application server has its own Nginx web server to receive HTTP requests and forward them to the local application server.
+
+Second Application Server:
+The second application server allows the application to run on more than one machine, improving scalability and availability.
+
+Second Set of Application Files:
+Each server needs a copy of the code base so it can serve the same website independently.
+
+MySQL Replica Database:
+The replica database is added to improve database availability and allow read operations to be distributed if the application is configured for that.
+
+Load balancer distribution algorithm:
+
+The load balancer is configured with the Round Robin algorithm.
+
+Round Robin works by sending each new request to the next server in order. For example, the first request goes to Server 1, the second request goes to Server 2, the third request goes back to Server 1, and so on.
+
+Active-Active or Active-Passive:
+
+This load balancer enables an Active-Active setup because both servers are receiving traffic at the same time.
+
+Active-Active:
+All servers are running and serving requests at the same time. This improves performance and availability.
+
+Active-Passive:
+Only one server actively serves traffic. The passive server stays on standby and only takes over if the active server fails.
+
+Database Primary-Replica cluster:
+
+In a Primary-Replica MySQL cluster, the Primary database handles write operations such as INSERT, UPDATE, and DELETE. The Replica database copies data from the Primary database through replication.
+
+The Primary node receives changes first. The Replica node follows the Primary and keeps a copy of the data.
+
+Difference between Primary and Replica for the application:
+
+Primary node:
+The application writes data to the Primary database.
+
+Replica node:
+The application can read data from the Replica database, but it should not write data to it directly.
+
+Issues with this infrastructure:
+
+Single Points of Failure:
+The load balancer is a SPOF. If HAproxy goes down, users cannot reach the website.
+The Primary database is also a SPOF for write operations. If it goes down, the application cannot write new data.
+There is still only one load balancer, so there is no redundancy at the entry point.
+
+Security issues:
+There is no firewall, so services may be exposed to unwanted traffic.
+There is no HTTPS, so traffic between the user and the website is not encrypted.
+Sensitive data could be intercepted because communication uses HTTP.
+
+No monitoring:
+There is no monitoring system to track server health, traffic, errors, CPU usage, memory usage, disk usage, or database performance.
+Without monitoring, failures may not be detected quickly.

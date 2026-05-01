@@ -1,0 +1,89 @@
+Scale Up Web Infrastructure
+
+User flow:
+A user wants to access the website by typing https://www.foobar.com in their browser.
+
+1. The browser resolves www.foobar.com using DNS.
+2. DNS points the domain to the load balancer cluster.
+3. The request reaches one of the HAproxy load balancers.
+4. The load balancer forwards the request to the web server.
+5. The web server, Nginx, handles static content and forwards dynamic requests to the application server.
+6. The application server runs the application logic using the code base.
+7. The application server communicates with the database server when data is needed.
+8. The response is returned to the user.
+
+Diagram:
+
+User Browser
+     |
+     | HTTPS
+     v
+DNS: www.foobar.com
+     |
+     v
+Load Balancer Cluster
+HAproxy 1  <---- cluster ---->  HAproxy 2
+     |
+     v
+Web Server
+Nginx
+     |
+     v
+Application Server
+Application Code Base
+     |
+     v
+Database Server
+MySQL
+
+Additional elements and why they are added:
+
+1 Additional Server:
+An extra server is added to allow the infrastructure to scale and to separate components. Instead of running the web server, application server, and database on the same machine, each component can run on its own server.
+
+1 Additional Load Balancer:
+A second HAproxy load balancer is added and configured as a cluster with the first one. This removes the load balancer as a single point of failure.
+
+If one load balancer fails, the other load balancer can continue receiving traffic and forwarding requests to the infrastructure.
+
+Load Balancer Cluster:
+The HAproxy load balancers work together as a cluster. This improves high availability at the entry point of the infrastructure.
+
+The cluster can be configured with a virtual IP address. If the active load balancer fails, the other load balancer takes over the virtual IP address.
+
+Splitting Components:
+The web server, application server, and database are separated onto their own servers.
+
+Web Server:
+The web server runs Nginx. Its role is to receive HTTP or HTTPS requests, serve static files, and forward dynamic requests to the application server.
+
+Application Server:
+The application server runs the application logic and uses the application code base. It processes dynamic requests and generates responses.
+
+Database Server:
+The database server runs MySQL. It stores persistent application data and responds to database queries from the application server.
+
+Why splitting components is useful:
+Splitting components makes the infrastructure easier to scale, maintain, and secure.
+
+Each component can be scaled independently. For example, if the application server needs more CPU, we can add more application servers without changing the database server.
+
+It also improves security because each server can have firewall rules specific to its role.
+
+It improves reliability because maintenance on one component is less likely to affect all parts of the infrastructure.
+
+Application server vs web server:
+
+A web server handles HTTP or HTTPS requests. It serves static content such as images, CSS, JavaScript, and HTML files. It can also reverse proxy dynamic requests to an application server.
+
+An application server runs the business logic of the application. It executes the code base, processes dynamic requests, communicates with the database, and generates dynamic responses.
+
+Benefits of this infrastructure:
+
+The load balancer is no longer a single point of failure because there are two HAproxy instances in a cluster.
+
+The infrastructure is easier to scale because the web server, application server, and database server are separated.
+
+The infrastructure is easier to maintain because each component can be updated or replaced more independently.
+
+The infrastructure is more secure because access rules can be configured separately for each server role.

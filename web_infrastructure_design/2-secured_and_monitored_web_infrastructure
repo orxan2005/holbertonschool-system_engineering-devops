@@ -1,0 +1,88 @@
+Secured and Monitored Web Infrastructure
+
+User flow:
+A user wants to access the website by typing https://www.foobar.com in their browser.
+
+1. The browser resolves www.foobar.com using DNS.
+2. DNS points www.foobar.com to the IP address of the load balancer.
+3. The user sends an HTTPS request to the load balancer.
+4. The load balancer uses the SSL certificate to handle encrypted HTTPS traffic.
+5. HAproxy distributes the request to one of the two application servers.
+6. The selected server receives the request through Nginx.
+7. Nginx forwards dynamic requests to the application server.
+8. The application server executes the application code.
+9. If data is needed, the application server communicates with MySQL.
+10. Monitoring clients collect metrics and logs from each server and send them to a monitoring service.
+
+Diagram:
+
+User Browser
+     |
+     | HTTPS
+     v
+DNS: www.foobar.com
+     |
+     v
+Firewall 1
+     |
+     v
+Load Balancer: HAproxy
+SSL Certificate for www.foobar.com
+Monitoring Client
+     |
+     |-----------------------------|
+     v                             v
+Firewall 2                       Firewall 3
+     |                             |
+     v                             v
+Server 1                         Server 2
+Nginx                            Nginx
+Application Server               Application Server
+Application Files                Application Files
+MySQL Primary Database           MySQL Replica Database
+Monitoring Client                Monitoring Client
+
+Additional elements and why they are added:
+
+3 Firewalls:
+Firewalls are added to control incoming and outgoing network traffic. They help protect the infrastructure by allowing only required traffic and blocking unauthorized access.
+
+Firewall 1 protects the load balancer.
+Firewall 2 protects Server 1.
+Firewall 3 protects Server 2.
+
+SSL Certificate:
+The SSL certificate is added to serve www.foobar.com over HTTPS. It allows encrypted communication between the user's browser and the website.
+
+3 Monitoring Clients:
+Monitoring clients are installed on each server to collect logs, metrics, and health information. They send this data to a monitoring service such as Sumologic, Datadog, or Prometheus.
+
+What are firewalls for?
+Firewalls filter network traffic based on security rules. They can allow traffic on specific ports such as 80, 443, or 22, and block unwanted or dangerous traffic.
+
+Why is traffic served over HTTPS?
+HTTPS encrypts the communication between the user's browser and the server. It protects sensitive data, prevents traffic interception, and helps users verify that they are communicating with the correct website.
+
+What is monitoring used for?
+Monitoring is used to observe the health and performance of the infrastructure. It helps detect failures, high traffic, high CPU usage, memory problems, disk usage issues, application errors, and database problems.
+
+How does the monitoring tool collect data?
+The monitoring client runs on each server as an agent. It collects metrics, logs, and events locally, then sends them to the monitoring platform. The monitoring platform stores, analyzes, and displays this data in dashboards and alerts.
+
+How to monitor web server QPS:
+QPS means Queries Per Second or Requests Per Second.
+
+To monitor web server QPS, we need to collect request metrics from Nginx or HAproxy logs. The monitoring agent can parse access logs and count how many requests are received every second. Another option is to expose Nginx or HAproxy metrics and configure the monitoring service to collect them.
+
+Issues with this infrastructure:
+
+Why terminating SSL at the load balancer level is an issue:
+If SSL is terminated at the load balancer, traffic between the load balancer and the backend servers may be unencrypted. This is a security risk because internal traffic could be intercepted if the internal network is compromised.
+
+Why having only one MySQL server capable of accepting writes is an issue:
+Only the Primary MySQL server can accept write operations. If the Primary database fails, the application cannot write new data. This makes the Primary database a single point of failure for writes.
+
+Why having servers with all the same components might be a problem:
+Having the database, web server, and application server on the same machines makes scaling harder. Each component has different resource needs. For example, the database may need more disk and memory, while the web server may need more network capacity.
+
+It also increases security risk because a problem in one component can affect the others. Maintenance is harder because updating one component may impact the full server.
